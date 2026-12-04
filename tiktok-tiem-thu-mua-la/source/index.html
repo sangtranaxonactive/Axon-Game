@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/node_modules/@fontsource/be-vietnam-pro/700.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/be-vietnam-pro/900.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/playfair-display/900.css">
+<style>
+  html,body{margin:0;padding:0;background:#000;overflow:hidden}
+  #stage{position:relative;width:1080px;height:1920px;overflow:hidden}
+  canvas{display:block}
+  #subs{position:absolute;left:60px;right:60px;top:1390px;text-align:center;
+    font-family:"Be Vietnam Pro";font-weight:900;font-size:84px;line-height:1.18;color:#fff;
+    letter-spacing:-1px;
+    text-shadow:0 0 2px #000,0 0 4px #000,0 6px 0 rgba(0,0,0,.85),0 0 30px rgba(0,0,0,.7);
+    -webkit-text-stroke:5px #000;paint-order:stroke fill}
+  #subs span{display:inline-block;margin:0 10px;transform-origin:50% 70%}
+  #subs span.key{color:#ff2b2b}
+  #fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+  #card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    opacity:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(20,6,8,.86),rgba(0,0,0,.96))}
+  #card .t{font-family:"Playfair Display";font-weight:900;font-size:132px;line-height:1.18;color:#f1c66a;text-align:center;
+    text-shadow:0 0 40px rgba(255,170,60,.55),0 6px 0 #3a1206}
+  #card .bar{width:300px;height:6px;background:#c8102e;margin:46px 0 40px}
+  #card .s{font-family:"Be Vietnam Pro";font-weight:700;font-size:50px;color:#f3e6d3;text-align:center;line-height:1.4}
+  #card .s b{color:#ff2b2b;font-weight:900}
+  #tag{position:absolute;top:150px;left:0;right:0;text-align:center;font-family:"Be Vietnam Pro";font-weight:700;
+    font-size:40px;letter-spacing:6px;color:rgba(255,235,210,.85);text-shadow:0 2px 10px #000;opacity:0}
+</style>
+<script type="importmap">
+{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage">
+  <div id="tag">HẺM 79 · 00:00</div>
+  <div id="subs"></div>
+  <div id="card">
+    <div class="t">TIỆM<br>THU MUA LẠ</div>
+    <div class="bar"></div>
+    <div class="s">Mỗi đêm, một món hàng<br><b>không ai dám bán</b></div>
+  </div>
+  <div id="fade"></div>
+</div>
+<script type="module" src="/scene.js"></script>
+</body>
+</html>
