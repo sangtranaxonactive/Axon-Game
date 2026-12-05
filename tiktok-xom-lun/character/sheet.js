@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { DecalGeometry } from 'three/addons/geometries/DecalGeometry.js';
 const W = 1080, H = 1920;
+if (new URLSearchParams(location.search).get('expr')) { const L = [['Lo lắng', 'mày chau, miệng mếu'], ['Chill', 'mặc định'], ['Vui', '> <'], ['Ngạc nhiên', 'mưa tạnh!']]; document.querySelectorAll('.lb').forEach((e, i) => e.innerHTML = `<b>${L[i][0]}</b><span>${L[i][1]}</span>`); document.querySelector('#hd').innerHTML = 'MƯỚP · XÓM LÙN<small>bộ biểu cảm</small>'; }
 await document.fonts.load('700 40px "Be Vietnam Pro"', 'Ừ');
 const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.setPixelRatio(1);
 r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.setScissorTest(true);
@@ -12,23 +13,34 @@ function ctex(w, h, f) { const c = document.createElement('canvas'); c.width = w
 
 // ---- original character "Mướp": tabby, faceted wide head, tall ears w/ brown tips, sleepy lidded eyes ----
 const FUR = 0xece3d3, STRIPE = '#7d6a55';
-const faceTex = ctex(512, 512, (g) => {
+const EXPR = new URLSearchParams(location.search).get('expr');
+function makeFace(expr) { return ctex(512, 512, (g) => {
   const cx = 256, cy = 270; g.lineCap = g.lineJoin = 'round';
-  g.fillStyle = 'rgba(255,135,145,.5)'; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(cx + s * 138, cy + 58, 40, 20, 0, 0, 7); g.fill(); }
-  for (const s of [-1, 1]) { // sleepy eye: round iris cut by fur-coloured lid, brown lid line, glint
+  g.fillStyle = 'rgba(255,135,145,.55)'; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(cx + s * 138, cy + 58, 40, 20, 0, 0, 7); g.fill(); }
+  for (const s of [-1, 1]) {
     const ex = cx + s * 92, ey = cy + 10;
-    g.save(); g.beginPath(); g.rect(ex - 60, ey - 6 + 0, 120, 80); g.clip();
-    g.fillStyle = '#20191a'; g.beginPath(); g.ellipse(ex, ey + 6, 42, 36, 0, 0, 7); g.fill();
-    g.fillStyle = '#fff'; g.beginPath(); g.arc(ex + s * -14, ey + 14, 8, 0, 7); g.fill(); g.restore();
-    g.strokeStyle = '#5a4a3c'; g.lineWidth = 9; g.beginPath(); g.moveTo(ex - 50, ey + 2 - s * 6); g.quadraticCurveTo(ex, ey - 10, ex + 50, ey + 2 + s * 6); g.stroke();
+    if (expr === 'vui') { g.strokeStyle = '#20191a'; g.lineWidth = 13; g.beginPath(); g.moveTo(ex + s * 30, ey - 20); g.lineTo(ex - s * 22, ey + 4); g.lineTo(ex + s * 30, ey + 28); g.stroke(); continue; }
+    if (expr === 'chill') { g.save(); g.beginPath(); g.rect(ex - 60, ey - 6, 120, 80); g.clip(); }
+    const big = expr === 'ngacnhien' ? 1.15 : 1;
+    g.fillStyle = '#20191a'; g.beginPath(); g.ellipse(ex, ey + 6, 34 * big, 40 * big, 0, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(ex - s * 12, ey - (expr === 'chill' ? -14 : 10), 9, 0, 7); g.fill(); g.beginPath(); g.arc(ex + s * 10, ey + 22, 4.5, 0, 7); g.fill();
+    if (expr === 'chill') { g.restore(); g.strokeStyle = '#5a4a3c'; g.lineWidth = 9; g.beginPath(); g.moveTo(ex - 50, ey + 2 - s * 6); g.quadraticCurveTo(ex, ey - 10, ex + 50, ey + 2 + s * 6); g.stroke(); }
+    g.strokeStyle = '#5a4a3c'; g.lineWidth = 10;
+    if (expr === 'lolang') { g.beginPath(); g.moveTo(ex - s * 38, ey - 72); g.quadraticCurveTo(ex + s * 2, ey - 58, ex + s * 36, ey - 38); g.stroke(); }
+    if (expr === 'ngacnhien') { g.beginPath(); g.arc(ex, ey - 30, 36, Math.PI * 1.2, Math.PI * 1.8); g.stroke(); }
   }
   g.fillStyle = '#e07b86'; g.beginPath(); g.moveTo(cx - 13, cy + 58); g.lineTo(cx + 13, cy + 58); g.lineTo(cx, cy + 71); g.fill();
-  g.strokeStyle = '#3a2c2c'; g.lineWidth = 6; g.beginPath(); g.moveTo(cx - 26, cy + 78); g.quadraticCurveTo(cx - 13, cy + 92, cx, cy + 74); g.quadraticCurveTo(cx + 13, cy + 92, cx + 26, cy + 78); g.stroke();
+  g.strokeStyle = '#3a2c2c'; g.lineWidth = 7; const my = cy + 84;
+  if (expr === 'lolang') { g.beginPath(); g.moveTo(cx - 24, my + 10); g.quadraticCurveTo(cx, my - 14, cx + 24, my + 10); g.stroke(); }
+  else if (expr === 'ngacnhien') { g.fillStyle = '#5a1f24'; g.beginPath(); g.ellipse(cx, my + 6, 12, 15, 0, 0, 7); g.fill(); }
+  else if (expr === 'vui') { g.fillStyle = '#5a1f24'; g.beginPath(); g.moveTo(cx - 22, my - 6); g.lineTo(cx + 22, my - 6); g.lineTo(cx, my + 22); g.closePath(); g.fill(); g.fillStyle = '#ff7f8f'; g.beginPath(); g.ellipse(cx, my + 10, 8, 6, 0, 0, 7); g.fill(); }
+  else { g.lineWidth = 6; g.beginPath(); g.moveTo(cx - 26, cy + 78); g.quadraticCurveTo(cx - 13, cy + 92, cx, cy + 74); g.quadraticCurveTo(cx + 13, cy + 92, cx + 26, cy + 78); g.stroke(); }
   g.strokeStyle = 'rgba(60,45,40,.6)'; g.lineWidth = 4; for (const s of [-1, 1]) for (const k of [-1, 1]) { g.beginPath(); g.moveTo(cx + s * 190, cy + 62 + k * 10); g.lineTo(cx + s * 240, cy + 54 + k * 22); g.stroke(); }
-});
+}); }
 const stripeTex = ctex(256, 256, (g) => { g.fillStyle = STRIPE; for (const [x, w, h] of [[128, 26, 150], [78, 18, 105], [178, 18, 105]]) { g.beginPath(); g.moveTo(x - w, 0); g.lineTo(x + w, 0); g.lineTo(x, h); g.fill(); } });
 
-function mup(outfit) {
+function mup(outfit, expr = 'chill') {
+  const faceTex = makeFace(expr);
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const fur = M(FUR);
   const O = outfit;
@@ -75,11 +87,11 @@ const scenes = OUT.map((o, i) => {
   const sun = new THREE.DirectionalLight(0xfff3dc, 2.4); sun.position.set(3, 6, 5); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.normalBias = 0.02; s.add(sun);
   s.add(new THREE.HemisphereLight(0xdff0ff, 0xbfae95, 1.3)); const fill = new THREE.DirectionalLight(0xfff6ea, 0.9); fill.position.set(-1, 0.3, 5); s.add(fill);
   const gnd = mesh(new THREE.CircleGeometry(0.9, 24), M(0xffffff, { flat: false })); gnd.rotation.x = -Math.PI / 2; gnd.material.color.copy(s.background).multiplyScalar(0.92); s.add(gnd);
-  const c = mup(o); c.rotation.y = -0.35; s.add(c); return s;
+  const c = EXPR ? mup(OUT[0], ['lolang', 'chill', 'vui', 'ngacnhien'][i]) : mup(o); c.rotation.y = EXPR ? -0.15 : -0.35; s.add(c); return s;
 });
 const cam = new THREE.PerspectiveCamera(24, 540 / 800, 0.1, 50);
 window.renderAt = () => {
-  scenes.forEach((s, i) => { const [cx, cy] = POS[i]; const x = cx * 540, y = H - (cy * 900 + 160) - 720; r.setViewport(x, y, 540, 720); r.setScissor(x, y, 540, 720); cam.aspect = 540 / 720; cam.position.set(0.25, 1.1, 5.4); cam.lookAt(0, 0.88, 0); cam.updateProjectionMatrix(); r.render(s, cam); });
+  scenes.forEach((s, i) => { const [cx, cy] = POS[i]; const x = cx * 540, y = H - (cy * 900 + 160) - 720; r.setViewport(x, y, 540, 720); r.setScissor(x, y, 540, 720); cam.aspect = 540 / 720; if (EXPR) { cam.position.set(0.1, 1.2, 3.9); cam.lookAt(0, 1.08, 0); } else { cam.position.set(0.25, 1.1, 5.4); cam.lookAt(0, 0.88, 0); } cam.updateProjectionMatrix(); r.render(s, cam); });
   r.setViewport(0, 0, W, H);
 };
 // fill background
