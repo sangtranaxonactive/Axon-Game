@@ -11,7 +11,7 @@ function mesh(g, m, x = 0, y = 0, z = 0) { const o = new THREE.Mesh(g, m); o.pos
 function ctex(w, h, f) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
 
 // ---- original character "Mướp": tabby, faceted wide head, tall ears w/ brown tips, sleepy lidded eyes ----
-const FUR = 0xe9e4da, STRIPE = '#8a7a66';
+const FUR = 0xece3d3, STRIPE = '#7d6a55';
 const faceTex = ctex(512, 512, (g) => {
   const cx = 256, cy = 270; g.lineCap = g.lineJoin = 'round';
   g.fillStyle = 'rgba(255,135,145,.5)'; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(cx + s * 138, cy + 58, 40, 20, 0, 0, 7); g.fill(); }
@@ -26,7 +26,7 @@ const faceTex = ctex(512, 512, (g) => {
   g.strokeStyle = '#3a2c2c'; g.lineWidth = 6; g.beginPath(); g.moveTo(cx - 26, cy + 78); g.quadraticCurveTo(cx - 13, cy + 92, cx, cy + 74); g.quadraticCurveTo(cx + 13, cy + 92, cx + 26, cy + 78); g.stroke();
   g.strokeStyle = 'rgba(60,45,40,.6)'; g.lineWidth = 4; for (const s of [-1, 1]) for (const k of [-1, 1]) { g.beginPath(); g.moveTo(cx + s * 190, cy + 62 + k * 10); g.lineTo(cx + s * 240, cy + 54 + k * 22); g.stroke(); }
 });
-const stripeTex = ctex(256, 256, (g) => { g.fillStyle = STRIPE; for (const [x, w, h] of [[128, 20, 120], [86, 14, 80], [170, 14, 80]]) { g.beginPath(); g.moveTo(x - w, 0); g.lineTo(x + w, 0); g.lineTo(x, h); g.fill(); } });
+const stripeTex = ctex(256, 256, (g) => { g.fillStyle = STRIPE; for (const [x, w, h] of [[128, 26, 150], [78, 18, 105], [178, 18, 105]]) { g.beginPath(); g.moveTo(x - w, 0); g.lineTo(x + w, 0); g.lineTo(x, h); g.fill(); } });
 
 function mup(outfit) {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
@@ -44,17 +44,17 @@ function mup(outfit) {
   body.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 12, 0.035, 5), fur));
   // head
   const head = new THREE.Group(); head.position.y = 0.88; body.add(head);
-  const hm = mesh(new THREE.IcosahedronGeometry(0.5, 1), fur); hm.scale.set(1.15, 0.84, 0.95); head.add(hm); hm.updateMatrixWorld();
+  const hg = new THREE.SphereGeometry(0.5, 8, 6); hg.rotateY(Math.PI / 8); const hm = mesh(hg, fur); hm.scale.set(1.18, 0.84, 0.92); head.add(hm); hm.updateMatrixWorld();
   const dm = new THREE.MeshStandardMaterial({ map: faceTex, transparent: true, polygonOffset: true, polygonOffsetFactor: -4, roughness: .6, depthWrite: false });
   head.add(new THREE.Mesh(new DecalGeometry(hm, V(0, -0.02, 0.45), new THREE.Euler(), V(1.1, 1.1, 0.6)), dm));
   const sm = new THREE.MeshStandardMaterial({ map: stripeTex, transparent: true, polygonOffset: true, polygonOffsetFactor: -4, depthWrite: false });
-  head.add(new THREE.Mesh(new DecalGeometry(hm, V(0, 0.36, 0.2), new THREE.Euler(-1.0, 0, 0), V(0.5, 0.5, 0.6)), sm));
+  head.add(new THREE.Mesh(new DecalGeometry(hm, V(0, 0.34, 0.22), new THREE.Euler(-0.95, 0, 0), V(0.62, 0.62, 0.6)), sm));
   // ears: tall, outward, brown tip, pink inner
   for (const sx of [-1, 1]) {
-    const e = new THREE.Group(); e.position.set(sx * 0.33, 0.24, -0.02); e.rotation.set(0, 0, sx * -0.38); head.add(e);
-    const ear = mesh(new THREE.ConeGeometry(0.2, 0.5, 4), fur, 0, 0.25, 0); ear.rotation.y = Math.PI / 4; ear.scale.z = 0.6; e.add(ear);
-    const tip = mesh(new THREE.ConeGeometry(0.065, 0.16, 4), M(0x8a7a66), 0, 0.42, 0); tip.rotation.y = Math.PI / 4; tip.scale.z = 0.6; e.add(tip);
-    const inn = mesh(new THREE.ConeGeometry(0.11, 0.3, 3), M(0xf2a9b4), 0, 0.2, 0.06); inn.scale.z = 0.3; e.add(inn);
+    const e = new THREE.Group(); e.position.set(sx * 0.34, 0.2, -0.03); e.rotation.set(0, 0, sx * -0.34); head.add(e);
+    const ear = mesh(new THREE.ConeGeometry(0.27, 0.74, 4), fur, 0, 0.37, 0); ear.rotation.y = Math.PI / 4; ear.scale.z = 0.6; e.add(ear);
+    const tip = mesh(new THREE.ConeGeometry(0.105, 0.26, 4), M(0x8a7a66), 0, 0.62, 0.005); tip.rotation.y = Math.PI / 4; tip.scale.z = 0.6; e.add(tip);
+    const inn = mesh(new THREE.ConeGeometry(0.15, 0.46, 3), M(0xf2a9b4), 0, 0.3, 0.085); inn.scale.z = 0.3; e.add(inn);
   }
   O.extra?.({ root, body, head, tor });
   return root;
@@ -73,13 +73,13 @@ const POS = [[0, 0], [1, 0], [0, 1], [1, 1]];
 const scenes = OUT.map((o, i) => {
   const s = new THREE.Scene(); s.background = new THREE.Color([0xdbeef5, 0xf5ecd9, 0xe3ecf8, 0xf7e2e8][i]);
   const sun = new THREE.DirectionalLight(0xfff3dc, 2.4); sun.position.set(3, 6, 5); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.normalBias = 0.02; s.add(sun);
-  s.add(new THREE.HemisphereLight(0xdff0ff, 0xbfae95, 1.3));
+  s.add(new THREE.HemisphereLight(0xdff0ff, 0xbfae95, 1.3)); const fill = new THREE.DirectionalLight(0xfff6ea, 0.9); fill.position.set(-1, 0.3, 5); s.add(fill);
   const gnd = mesh(new THREE.CircleGeometry(0.9, 24), M(0xffffff, { flat: false })); gnd.rotation.x = -Math.PI / 2; gnd.material.color.copy(s.background).multiplyScalar(0.92); s.add(gnd);
   const c = mup(o); c.rotation.y = -0.35; s.add(c); return s;
 });
 const cam = new THREE.PerspectiveCamera(24, 540 / 800, 0.1, 50);
 window.renderAt = () => {
-  scenes.forEach((s, i) => { const [cx, cy] = POS[i]; const x = cx * 540, y = H - (cy * 900 + 160) - 720; r.setViewport(x, y, 540, 720); r.setScissor(x, y, 540, 720); cam.aspect = 540 / 720; cam.position.set(0.25, 1.05, 5.0); cam.lookAt(0, 0.78, 0); cam.updateProjectionMatrix(); r.render(s, cam); });
+  scenes.forEach((s, i) => { const [cx, cy] = POS[i]; const x = cx * 540, y = H - (cy * 900 + 160) - 720; r.setViewport(x, y, 540, 720); r.setScissor(x, y, 540, 720); cam.aspect = 540 / 720; cam.position.set(0.25, 1.1, 5.4); cam.lookAt(0, 0.88, 0); cam.updateProjectionMatrix(); r.render(s, cam); });
   r.setViewport(0, 0, W, H);
 };
 // fill background
