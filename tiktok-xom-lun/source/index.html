@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/node_modules/@fontsource/be-vietnam-pro/500.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/be-vietnam-pro/700.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/be-vietnam-pro/900.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/patrick-hand/400.css">
+<style>
+  html,body{margin:0;padding:0;background:#000;overflow:hidden}
+  #stage{position:relative;width:1080px;height:1920px;overflow:hidden}
+  canvas{display:block}
+  /* one-line subtitle, sans-serif */
+  #subs{position:absolute;left:40px;right:40px;top:1400px;text-align:center;white-space:nowrap;
+    font-family:"Be Vietnam Pro";font-weight:700;font-size:62px;line-height:1.2;color:#fff;
+    text-shadow:0 3px 0 rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.85),0 0 3px #000}
+  #subs .key{color:#ffd24a}
+  #fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+  #title{position:absolute;left:0;right:0;top:170px;text-align:center;opacity:0;
+    font-family:"Be Vietnam Pro";font-weight:700;font-size:46px;letter-spacing:10px;color:#22313a;
+    text-shadow:0 0 18px rgba(255,255,255,.9)}
+  #title small{display:block;margin-top:14px;font-weight:500;font-size:30px;letter-spacing:4px;color:rgba(34,49,58,.8)}
+</style>
+<script type="importmap">
+{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage">
+  <div id="title">XÓM LÙN<small>tập 1 · cái áo mưa của ông</small></div>
+  <div id="subs"></div>
+  <div id="fade"></div>
+</div>
+<script type="module" src="/scene.js"></script>
+</body>
+</html>
