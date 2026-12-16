@@ -6,7 +6,7 @@
 import fs from 'fs';
 import { buildTrack } from '../src/track-core.js';
 import * as sim from '../src/physics.js';
-const id = process.argv[2] || 'easy';
+const id = process.argv[2] || 'easy-tour';
 const map = JSON.parse(fs.readFileSync(new URL(`../public/maps/${id}.json`, import.meta.url)));
 const laps = Number(process.argv[3]) || map.laps || 2;
 const track = buildTrack(map), pads = sim.padIndices(track, map), N = track.N;
