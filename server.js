@@ -33,7 +33,7 @@ config.maps = config.maps.map(m => String(m).replace(/[^\w-]/g, '')).filter(Bool
 config.map = config.maps[0];
 const stages = {}; // map id -> { id, name, track, pads }   (filled at start-up)
 const teamIds = new Set(config.teams.map(t => t.id));
-const VERSION = 19; // shown on the home screen so everyone can tell which build they are playing
+const VERSION = 20; // shown on the home screen so everyone can tell which build they are playing
 let BUILD = 'v' + VERSION;
 const publicConfig = () => ({
   build: BUILD,
@@ -400,6 +400,7 @@ function touchItems(pl, room, car, track) {
 function useItem(pl) {
   const room = pl.room, car = pl.car, it = pl.item;
   if (!room || !car || !it || room.state !== 'racing' || pl.finished) return;
+  if (stages[room.map].level === 'easy') { pl.item = null; return; } // easy: no items at all
   if (it.kind === 'nitro') pushEvent(pl, sim.FX.NITRO);
   else if (it.kind === 'banana') {
     if (room.bananas.size >= 24) room.bananas.delete(room.bananas.keys().next().value);

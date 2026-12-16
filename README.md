@@ -127,7 +127,7 @@ Lưu ý: xe chỉ va chạm với rào hai bên đường, không va chạm vớ
 
 - Ở sảnh có công tắc **EASY | HARD**. Phòng "Race now" chỉ ghép người cùng cấp độ; phòng riêng thì chủ phòng bấm CHANGE để đổi map (kèm cấp độ).
 - **HARD** = game đầy đủ như bản 18 (3 map HQ, 2 vòng, vạch chậm, bom, nam châm, lối tắt). Bản sao lưu nguyên trạng: nhánh git `backup/hard-v18`.
-- **EASY** = map `easy` (HQ Easy, 2 vòng × 654 m): đường rộng 18 m, có trợ lái tự bám đường, không vạch chậm, không lối tắt, chỉ 2 hàng hộp (không bom, không nam châm).
+- **EASY** = map `easy` (HQ Easy, 1 vòng × 654 m): đường rộng 18 m, có trợ lái tự bám đường; không hộp may mắn, không vật phẩm, không vạch chậm, không lối tắt. Chỉ có nitro và ô tăng tốc.
 - Map là easy khi file map có `"level": "easy"`; `"laps"` và `"assist"` (độ mạnh trợ lái) cũng đặt trong file map.
 - Kiểm tra "người không biết lái vẫn về đích trong 1 phút": `node tools/slowdriver.mjs easy` (mô phỏng người không bấm gì, phản xạ chậm, bấm loạn, giữ mãi một nút).
 - Chỉ chạy một cấp độ trong ngày tiệc: sửa `"maps"` trong `config.json`, ví dụ `["easy"]` hoặc bỏ `"easy"` ra.

@@ -22,7 +22,7 @@
   "barriers": false,
   "name": "HQ Easy",
   "level": "easy",
-  "laps": 2,
+  "laps": 1,
   "width": 18,
   "assist": 2.2,
   "assistLook": 14,
@@ -82,18 +82,5 @@
   ],
   "shortcuts": [],
   "slowZones": [],
-  "itemBoxes": [
-    [
-      0.3,
-      0
-    ],
-    [
-      0.78,
-      -3.5
-    ],
-    [
-      0.78,
-      3.5
-    ]
-  ]
+  "itemBoxes": []
 }

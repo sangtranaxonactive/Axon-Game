@@ -30,7 +30,7 @@ const mapInfo = Object.fromEntries(cfg.maps.map(x => [x.id, x]));
 // Level: EASY = short track with a steering helper, HARD = the full game. Rooms are matched per level.
 const levels = ['easy', 'hard'].filter(l => cfg.maps.some(x => x.level === l));
 let level = levels.includes(store.get('yep_level')) ? store.get('yep_level') : levels[0];
-const LEVEL_HINT = { easy: 'EASY · short lap · the kart helps you steer · home within a minute', hard: 'HARD · full tracks · slow strips, bombs and shortcuts' };
+const LEVEL_HINT = { easy: 'EASY · 1 lap · no items, just nitro · the kart helps you steer', hard: 'HARD · full tracks · slow strips, bombs and shortcuts' };
 function renderLevel() {
   $('levelPick').classList.toggle('hidden', levels.length < 2);
   for (const b of $('levelPick').querySelectorAll('button')) b.classList.toggle('on', b.dataset.l === level);
