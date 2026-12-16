@@ -20,7 +20,7 @@ let open = 0, closed = 0, msgsIn = 0, bytesIn = 0, finishes = 0, errors = 0, mis
     const pid = 'loadtest-bot-' + String(i).padStart(6, '0');
     const look = 7 + Math.floor(Math.random() * 6), sloppy = Math.random() * 0.12; // driving skill varies per bot
     let timer = null, myId = 0, car = null, pred = null, raceId = 0, mapOf = '';
-    ws.on('open', () => { open++; ws.send(JSON.stringify({ t: 'hello', pid, name: NAMES[i % NAMES.length] + ' ' + i, team: TEAMS[i % TEAMS.length] })); setTimeout(() => ws.send(JSON.stringify({ t: 'quick' })), Math.random() * 8000); });
+    ws.on('open', () => { open++; ws.send(JSON.stringify({ t: 'hello', pid, name: NAMES[i % NAMES.length] + ' ' + i, team: TEAMS[i % TEAMS.length] })); setTimeout(() => ws.send(JSON.stringify({ t: 'quick', level: i % 2 ? 'easy' : 'hard' })), Math.random() * 8000); });
     ws.on('message', raw => {
       msgsIn++; bytesIn += raw.length;
       const m = JSON.parse(raw);
@@ -50,7 +50,7 @@ let open = 0, closed = 0, msgsIn = 0, bytesIn = 0, finishes = 0, errors = 0, mis
       else if (m.t === 'item') { if (m.kind) setTimeout(() => ws.readyState === 1 && ws.send(JSON.stringify({ t: 'use' })), 300 + Math.random() * 2500); }
       else if (m.t === 'finish') { finishes++; times.push(mapOf + ' ' + m.time); if (car && m.time !== car.finishMs) mismatches++; }
       else if (m.t === 'err') { errors++; if (errors < 5) console.log('server said:', m.msg); }
-      else if (m.t === 'end') { clearInterval(timer); setTimeout(() => ws.readyState === 1 && ws.send(JSON.stringify({ t: 'quick' })), 1000 + Math.random() * 3000); }
+      else if (m.t === 'end') { clearInterval(timer); setTimeout(() => ws.readyState === 1 && ws.send(JSON.stringify({ t: 'quick', level: i % 2 ? 'easy' : 'hard' })), 1000 + Math.random() * 3000); }
     });
     ws.on('close', () => { closed++; clearInterval(timer); });
     ws.on('error', () => { errors++; });

@@ -26,6 +26,16 @@ const cfg = await (await fetch('/api/config')).json();
 // The current map. Every room has its own, so these are swapped by setMap() when you join a room on another one.
 let map, track, pads, world, items, N;
 const mapNames = Object.fromEntries(cfg.maps.map(x => [x.id, x.name]));
+const mapInfo = Object.fromEntries(cfg.maps.map(x => [x.id, x]));
+// Level: EASY = short track with a steering helper, HARD = the full game. Rooms are matched per level.
+const levels = ['easy', 'hard'].filter(l => cfg.maps.some(x => x.level === l));
+let level = levels.includes(store.get('yep_level')) ? store.get('yep_level') : levels[0];
+const LEVEL_HINT = { easy: 'EASY · short lap · the kart helps you steer · home within a minute', hard: 'HARD · full tracks · slow strips, bombs and shortcuts' };
+function renderLevel() {
+  $('levelPick').classList.toggle('hidden', levels.length < 2);
+  for (const b of $('levelPick').querySelectorAll('button')) b.classList.toggle('on', b.dataset.l === level);
+  $('levelHint').textContent = LEVEL_HINT[level] || '';
+}
 const teamColor = Object.fromEntries(cfg.teams.map(t => [t.id, t.color]));
 const teamName = Object.fromEntries(cfg.teams.map(t => [t.id, t.name]));
 
@@ -144,8 +154,10 @@ pick('gChars', 0); pick('gCharCol', 1); pick('gKartCol', 2);
 $('gTabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; for (const t of $('gTabs').children) { t.classList.toggle('on', t === b); $(t.dataset.g).classList.toggle('hidden', t !== b); } };
 $('btnGarage').onclick = () => { audio.unlock(); renderGarage(); show('sGarage'); };
 $('btnGarageDone').onclick = () => { net.hello(); renderHome(); show('sHome'); };
-$('btnQuick').onclick = () => { audio.unlock(); net.send({ t: 'quick' }); };
-$('btnCreate').onclick = () => { audio.unlock(); net.send({ t: 'create' }); };
+$('btnQuick').onclick = () => { audio.unlock(); net.send({ t: 'quick', level }); };
+$('levelPick').onclick = e => { const b = e.target.closest('button'); if (b) { level = b.dataset.l; store.set('yep_level', level); renderLevel(); } };
+renderLevel();
+$('btnCreate').onclick = () => { audio.unlock(); net.send({ t: 'create', level }); };
 $('btnJoin').onclick = () => { audio.unlock(); const c = $('inCode').value.trim(); if (c.length === 4) net.send({ t: 'join', code: c }); else toast('Room codes are 4 digits'); };
 $('btnLeave').onclick = () => { net.send({ t: 'leave' }); room = null; show('sHome'); };
 $('btnGo').onclick = () => net.send({ t: 'go' });
@@ -153,7 +165,7 @@ $('btnMap').onclick = () => net.send({ t: 'map' });
 $('btnHome').onclick = () => { net.send({ t: 'leave' }); room = null; endRaceView(); renderHome(); show('sHome'); };
 $('btnAgain').onclick = () => {
   endRaceView();
-  if (room && !room.pub) { renderLobby(); show('sLobby'); } else net.send({ t: 'quick' });
+  if (room && !room.pub) { renderLobby(); show('sLobby'); } else net.send({ t: 'quick', level });
 };
 $('btnQuit').onclick = () => { net.send({ t: 'leave' }); room = null; endRaceView(); renderHome(); show('sHome'); };
 $('btnMute').onclick = () => { audio.setMuted(!audio.muted); $('btnMute').classList.toggle('off', audio.muted); };
@@ -234,6 +246,7 @@ function renderLobby() {
   $('lbPlayers').innerHTML = room.players.map(p => `<li><i style="background:${esc(teamColor[p.team])}"></i>${esc(p.name)}${p.id === room.host && !room.pub ? ' 👑' : ''}${p.id === me.id ? ' (you)' : ''}</li>`).join('');
   $('btnGo').classList.toggle('hidden', room.pub || room.host !== me.id);
   $('lbMap').textContent = mapNames[room.map] || room.map;
+  { const mi = mapInfo[room.map]; $('lbLevel').textContent = mi ? `${mi.level.toUpperCase()} · ${mi.laps} LAP${mi.laps > 1 ? 'S' : ''}` : ''; $('lbLevel').className = 'lvl ' + (mi ? mi.level : ''); }
   $('btnMap').classList.toggle('hidden', room.pub || room.host !== me.id || cfg.maps.length < 2);
   if (room.pub) {
     room.startAtLocal = performance.now() + (room.startsIn ?? 0);
@@ -372,6 +385,7 @@ function startRace(m, t0 = performance.now()) {
     remotes.set(p.id, { mesh: rm, sx: rg.x, sz: rg.z, vx: 0, vz: 0, at: 0, x: rg.x, z: rg.z, h: rh, tx: rg.x, tz: rg.z, th: rh, p: rg.lapIdx / N, flags: 0, px: rg.x, pz: rg.z, name: p.name, team: p.team });
   }
   items.reset(m.boxes); setItem(null, 0);
+  $('hLaps').textContent = m.laps;
   race = { id: m.race, over: false, pred: new Predictor(track, pads, car, m.laps), car, mesh, remotes, startAt: t0 + m.countdown, laps: m.laps, finished: false, lastCount: 5, camH: car.h, time: 0,
     acc: 0, last: 0, queue: [], sent: 0, prev: { x: car.x, z: car.z, h: car.h }, myResult: null };
   $('hPosOf').textContent = '/' + m.players.length;

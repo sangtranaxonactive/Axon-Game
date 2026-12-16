@@ -1,0 +1,99 @@
+{
+  "theme": "company",
+  "model": null,
+  "road": {
+    "visible": false
+  },
+  "sky": {
+    "top": "#aab0bd",
+    "bottom": "#c9ced8"
+  },
+  "sun": {
+    "azimuth": 140,
+    "elevation": 64,
+    "color": "#fff7ea",
+    "intensity": 0.8
+  },
+  "ambient": {
+    "sky": "#f4f6fb",
+    "ground": "#8a8680",
+    "intensity": 0.62
+  },
+  "barriers": false,
+  "name": "HQ Easy",
+  "level": "easy",
+  "laps": 2,
+  "width": 18,
+  "assist": 2.2,
+  "assistLook": 14,
+  "points": [
+    [
+      -90,
+      -60
+    ],
+    [
+      -20,
+      -66
+    ],
+    [
+      60,
+      -62
+    ],
+    [
+      112,
+      -40
+    ],
+    [
+      124,
+      4
+    ],
+    [
+      104,
+      46
+    ],
+    [
+      50,
+      62
+    ],
+    [
+      -10,
+      54
+    ],
+    [
+      -60,
+      66
+    ],
+    [
+      -112,
+      46
+    ],
+    [
+      -128,
+      0
+    ],
+    [
+      -114,
+      -40
+    ]
+  ],
+  "boostPads": [
+    0.05,
+    0.52
+  ],
+  "shortcuts": [],
+  "slowZones": [],
+  "itemBoxes": [
+    [
+      0.3,
+      0
+    ],
+    [
+      0.78,
+      -3.5
+    ],
+    [
+      0.78,
+      3.5
+    ]
+  ]
+}

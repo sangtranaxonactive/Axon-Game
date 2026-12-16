@@ -60,7 +60,9 @@ export function buildTrack(map) {
   const at = f => Math.floor(f * N) % N;
   const slowZones = (map.slowZones || []).map(([f, lat, hw, len]) => ({ idx: at(f), lat: lat || 0, hw: hw || 2.3, len: len || 2 }));
   const itemBoxes = (map.itemBoxes || []).map(([f, lat]) => { const i = at(f), s = samples[i]; return { idx: i, lat: lat || 0, x: s.x + s.nx * (lat || 0), y: s.y, z: s.z + s.nz * (lat || 0) }; });
-  return { samples, N, step, length, width: map.width || 14, half: (map.width || 14) / 2, shortcuts, slowZones, itemBoxes };
+  // Easy tracks switch on the steering helper in physics.js (strength in rad/s, look-ahead in metres).
+  const assist = map.assist > 0 ? Math.min(4, Number(map.assist)) : 0;
+  return { samples, N, step, length, width: map.width || 14, half: (map.width || 14) / 2, shortcuts, slowZones, itemBoxes, assist, assistLook: Math.max(2, Math.round((map.assistLook || 14) / step)) };
 }
 
 // Find nearest sample index near a hint (local search keeps crossings unambiguous).

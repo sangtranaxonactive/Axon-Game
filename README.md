@@ -121,3 +121,13 @@ Lưu ý: xe chỉ va chạm với rào hai bên đường, không va chạm vớ
 - Sau tiệc: `/admin` → Download CSV.
 - Sửa cảm giác lái: chỉ sửa `src/physics.js` (đọc quy tắc ở đầu file — không dùng `Math.sin/cos/random`), rồi chạy lại loadtest để chắc `timeMismatches=0`.
 - Chưa kiểm thử trên iPhone/Safari thật (chỉ Chromium tự động). Nếu Safari tính lệch server, thời gian chính thức vẫn là của server; hãy thử 1 ván trên iPhone trước tiệc.
+
+
+## Cấp độ EASY / HARD (bản 19)
+
+- Ở sảnh có công tắc **EASY | HARD**. Phòng "Race now" chỉ ghép người cùng cấp độ; phòng riêng thì chủ phòng bấm CHANGE để đổi map (kèm cấp độ).
+- **HARD** = game đầy đủ như bản 18 (3 map HQ, 2 vòng, vạch chậm, bom, nam châm, lối tắt). Bản sao lưu nguyên trạng: nhánh git `backup/hard-v18`.
+- **EASY** = map `easy` (HQ Easy, 2 vòng × 654 m): đường rộng 18 m, có trợ lái tự bám đường, không vạch chậm, không lối tắt, chỉ 2 hàng hộp (không bom, không nam châm).
+- Map là easy khi file map có `"level": "easy"`; `"laps"` và `"assist"` (độ mạnh trợ lái) cũng đặt trong file map.
+- Kiểm tra "người không biết lái vẫn về đích trong 1 phút": `node tools/slowdriver.mjs easy` (mô phỏng người không bấm gì, phản xạ chậm, bấm loạn, giữ mãi một nút).
+- Chỉ chạy một cấp độ trong ngày tiệc: sửa `"maps"` trong `config.json`, ví dụ `["easy"]` hoặc bỏ `"easy"` ra.

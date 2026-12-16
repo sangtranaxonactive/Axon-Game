@@ -96,6 +96,7 @@
     <div class="me"><span id="meDot"></span><b id="meName"></b><a id="btnEdit" role="button">edit</a></div>
     <div class="mybest" id="meBest"></div>
     <button id="btnFullHome" class="btn full">⛶ FULL SCREEN</button>
+    <div class="levelbox"><div id="levelPick" class="tabs level"><button data-l="easy">EASY</button><button data-l="hard">HARD</button></div><p id="levelHint" class="lvhint"></p></div>
     <button id="btnQuick" class="btn primary big"><svg class="ic" viewBox="0 0 64 64"><use href="#i-flag"/></svg>RACE NOW</button>
     <div class="row">
       <button id="btnCreate" class="btn">CREATE ROOM</button>
@@ -109,7 +110,7 @@
   <section id="sLobby" class="panel hidden">
     <h2 id="lbTitle">LOBBY</h2>
     <div class="code" id="lbCode"></div>
-    <div class="maprow"><span>MAP</span><b id="lbMap"></b><button id="btnMap" class="btn hidden">CHANGE</button></div>
+    <div class="maprow"><span>MAP</span><b id="lbMap"></b><i id="lbLevel" class="lvl"></i><button id="btnMap" class="btn hidden">CHANGE</button></div>
     <ul id="lbPlayers" class="plist"></ul>
     <p id="lbInfo" class="sub"></p>
     <div class="row acts"><button id="btnLeave" class="btn ghost">LEAVE</button><button id="btnGo" class="btn primary hidden">START RACE</button></div>

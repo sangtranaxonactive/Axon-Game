@@ -51,6 +51,7 @@
   "hostCode": "change-me",
   "boxRespawnMs": 3000,
   "maps": [
+    "easy",
     "company",
     "company2",
     "company3"

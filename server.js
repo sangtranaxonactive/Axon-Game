@@ -33,12 +33,12 @@ config.maps = config.maps.map(m => String(m).replace(/[^\w-]/g, '')).filter(Bool
 config.map = config.maps[0];
 const stages = {}; // map id -> { id, name, track, pads }   (filled at start-up)
 const teamIds = new Set(config.teams.map(t => t.id));
-const VERSION = 18; // shown on the home screen so everyone can tell which build they are playing
+const VERSION = 19; // shown on the home screen so everyone can tell which build they are playing
 let BUILD = 'v' + VERSION;
 const publicConfig = () => ({
   build: BUILD,
   eventName: config.eventName, subtitle: config.subtitle, prize: config.prize,
-  map: config.map, maps: config.maps.map(id => ({ id, name: stages[id] ? stages[id].name : id })), laps: config.laps, teams: config.teams, roomSize: config.roomSize, teamTopN: config.teamTopN,
+  map: config.map, maps: config.maps.map(id => ({ id, name: stages[id] ? stages[id].name : id, level: stages[id] ? stages[id].level : 'hard', laps: stages[id] ? stages[id].laps : config.laps })), laps: config.laps, teams: config.teams, roomSize: config.roomSize, teamTopN: config.teamTopN,
   testHooks: process.env.TEST_HOOKS === '1' || undefined,
   company: typeof config.company === 'string' ? config.company.slice(0, 40) : undefined,
   values: Array.isArray(config.values) ? config.values.slice(0, 6).map(v => String(v).slice(0, 24)) : undefined,
@@ -245,12 +245,16 @@ function roomInfo(room) {
     players: room.players.map(p => ({ id: p.id, name: p.name, team: p.team, slot: p.slot, look: p.look })),
   };
 }
-let mapTurn = 0;
-function newRoom(pub) {
+// Two levels: 'hard' is the full game; 'easy' maps are short, have a steering helper and fewer boxes.
+const mapTurn = { easy: 0, hard: 0 };
+const mapsOf = level => { const l = config.maps.filter(id => stages[id].level === level); return l.length ? l : config.maps; };
+const levelOf = v => v === 'easy' || v === 'hard' ? v : stages[config.maps[0]].level;
+function newRoom(pub, level) {
   if (rooms.size >= 2000) return null;
   let code;
   do { code = String(Math.floor(1000 + Math.random() * 9000)); } while (rooms.has(code));
-  const room = { code, pub, map: config.maps[pub ? mapTurn++ % config.maps.length : 0], state: 'lobby', players: [], host: null, autoAt: null, timers: [], specs: new Set(), bananas: new Map(), banSeq: 0, boxAt: [] };
+  const pool = mapsOf(level);
+  const room = { code, pub, level, map: pool[pub ? mapTurn[level]++ % pool.length : 0], state: 'lobby', players: [], host: null, autoAt: null, timers: [], specs: new Set(), bananas: new Map(), banSeq: 0, boxAt: [] };
   rooms.set(code, room);
   return room;
 }
@@ -302,7 +306,7 @@ function startRace(room) {
     i = j;
   }
   const boxMs = room.boxAt.map(at => at === Infinity ? -1 : 0);
-  broadcast(room, { ...roomInfo(room), t: 'start', countdown: COUNT, laps: config.laps, grid, race: room.raceId, boxes: boxMs });
+  broadcast(room, { ...roomInfo(room), t: 'start', countdown: COUNT, laps: stages[room.map].laps, grid, race: room.raceId, boxes: boxMs });
   room.timers.push(setTimeout(() => { room.state = 'racing'; }, COUNT));
   room.timers.push(setTimeout(() => endRace(room), COUNT + 6 * 60000)); // hard cap
 }
@@ -346,10 +350,10 @@ function onInput(pl, m) {
   // Inputs may never run ahead of real time (no fast-forwarding).
   if (car.tick + b.length > (Date.now() - room.startAt) / sim.TICK_MS + 20 || car.tick > MAX_TICKS) return desync(pl, 'clock');
   for (let i = 0; i < b.length; i++) if (!Number.isInteger(b[i]) || b[i] < 0 || b[i] > 31) return desync(pl, 'bad input');
-  const { track, pads } = stages[room.map];
+  const { track, pads, laps } = stages[room.map];
   for (let i = 0; i < b.length; i++) {
     while (car.evq.length && car.evq[0].k <= car.tick) sim.applyEvent(car, car.evq.shift().c);
-    sim.stepCar(track, pads, car, b[i], config.laps);
+    sim.stepCar(track, pads, car, b[i], laps);
     if (car.finishMs === null && car.sc < 0) touchItems(pl, room, car, track);
   }
   if (car.finishMs !== null && !pl.finished) onFinish(pl);
@@ -373,12 +377,13 @@ function touchItems(pl, room, car, track) {
     if (d < -2 || d > 2 || room.boxAt[i] > now) continue;
     if ((car.x - bx.x) * (car.x - bx.x) + (car.z - bx.z) * (car.z - bx.z) > 3.2 * 3.2) continue;
     room.boxAt[i] = now + (config.boxRespawnMs || 3000);
-    const r = Math.random();
+    const easy = stages[room.map].level === 'easy'; // easy level: no bombs or magnets, mostly nitro
+    const r = easy ? 0.2 + Math.random() * 0.8 : Math.random();
     if (r < 0.2) { // unlucky: the box was a bomb
       pushEvent(pl, sim.FX.BOMB);
       broadcast(room, { t: 'box', i, ms: config.boxRespawnMs || 3000, by: pl.id, bomb: 1 });
     } else {
-      pl.item = r < 0.5 ? { kind: 'banana', n: 2 } : r < 0.75 ? { kind: 'magnet', n: 1 } : { kind: 'nitro', n: 1 };
+      pl.item = easy ? (r < 0.5 ? { kind: 'banana', n: 1 } : { kind: 'nitro', n: 1 }) : r < 0.5 ? { kind: 'banana', n: 2 } : r < 0.75 ? { kind: 'magnet', n: 1 } : { kind: 'nitro', n: 1 };
       sendItem(pl);
       broadcast(room, { t: 'box', i, ms: config.boxRespawnMs || 3000, by: pl.id });
     }
@@ -478,7 +483,7 @@ wss.on('connection', ws => {
         if (room.state !== 'lobby') {
           const grid = {}; for (const p of room.players) grid[p.id] = sim.gridPlace(stages[room.map].track, p.slot).heading;
           const now = Date.now();
-          send(ws, { ...roomInfo(room), t: 'start', countdown: Math.max(0, room.startAt - now), laps: config.laps, grid, race: room.raceId,
+          send(ws, { ...roomInfo(room), t: 'start', countdown: Math.max(0, room.startAt - now), laps: stages[room.map].laps, grid, race: room.raceId,
             boxes: room.boxAt.map(at => at === Infinity ? -1 : Math.max(0, at - now)), bananas: [...room.bananas].map(([id, bn]) => [id, bn.x, bn.z]), done: room.results.map(r => [r.id, r.time]), elapsed: Math.max(0, now - room.startAt) });
         }
       }
@@ -503,13 +508,13 @@ wss.on('connection', ws => {
       case 'p': if (Number.isFinite(m.c)) send(ws, { t: 'p', c: m.c }); break;          // latency probe
       case 'net': pl.slowNet = m.low === true; break;                                    // weak connection: send this player fewer position updates
       case 'quick': {
-        let room = null;
-        for (const r of rooms.values()) if (r.pub && r.state === 'lobby' && r.players.length < config.roomSize) { room = r; break; }
-        room = room || newRoom(true);
+        let room = null; const level = levelOf(m.level);
+        for (const r of rooms.values()) if (r.pub && r.level === level && r.state === 'lobby' && r.players.length < config.roomSize) { room = r; break; }
+        room = room || newRoom(true, level);
         if (room) joinRoom(pl, room); else send(ws, { t: 'err', msg: 'Server is full — try again in a moment' });
         break;
       }
-      case 'create': { const room = newRoom(false); if (room) joinRoom(pl, room); else send(ws, { t: 'err', msg: 'Server is full — try again in a moment' }); break; }
+      case 'create': { const room = newRoom(false, levelOf(m.level)); if (room) joinRoom(pl, room); else send(ws, { t: 'err', msg: 'Server is full — try again in a moment' }); break; }
       case 'join': {
         const room = rooms.get(String(m.code));
         if (!room || room.pub) return send(ws, { t: 'err', msg: 'Room not found: ' + String(m.code).slice(0, 6) });
@@ -520,7 +525,7 @@ wss.on('connection', ws => {
       }
       case 'map': { // host of a private lobby cycles to the next map
         const r = pl.room;
-        if (r && !r.pub && r.host === pl && r.state === 'lobby') { r.map = config.maps[(config.maps.indexOf(r.map) + 1) % config.maps.length]; broadcast(r, roomInfo(r)); }
+        if (r && !r.pub && r.host === pl && r.state === 'lobby') { r.map = config.maps[(config.maps.indexOf(r.map) + 1) % config.maps.length]; r.level = stages[r.map].level; broadcast(r, roomInfo(r)); }
         break;
       }
       case 'go': if (pl.room && !pl.room.pub && pl.room.host === pl) startRace(pl.room); break;
@@ -585,9 +590,9 @@ let sim;
   for (const id of config.maps) {
     const map = JSON.parse(fs.readFileSync(path.join(PUB, 'maps', id + '.json'), 'utf8'));
     const track = buildTrack(map);
-    stages[id] = { id, name: map.name || id, track, pads: sim.padIndices(track, map) };
+    stages[id] = { id, name: map.name || id, track, pads: sim.padIndices(track, map), level: map.level === 'easy' ? 'easy' : 'hard', laps: Math.max(1, Math.min(5, Math.floor(map.laps) || config.laps)) };
   }
   await require('./tools/build.js'); // browser bundle is always rebuilt from the same sources the server simulates with
   BUILD = 'v' + VERSION + '-' + require('crypto').createHash('sha1').update(fs.readFileSync(path.join(PUB, 'dist', 'game.js'))).digest('hex').slice(0, 6);
-  server.listen(PORT, () => console.log(`YEP Racing: http://localhost:${PORT}  |  big screen: /screen  |  maps: ${config.maps.map(id => `${stages[id].name} (${Math.round(stages[id].track.length)} m)`).join(', ')}  |  build ${BUILD}`));
+  server.listen(PORT, () => console.log(`YEP Racing: http://localhost:${PORT}  |  big screen: /screen  |  maps: ${config.maps.map(id => `${stages[id].name} (${stages[id].level}, ${stages[id].laps} × ${Math.round(stages[id].track.length)} m)`).join(', ')}  |  build ${BUILD}`));
 })().catch(e => { console.error('Startup failed:', e); process.exit(1); });

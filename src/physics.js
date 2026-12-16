@@ -100,6 +100,18 @@ export function stepCar(track, pads, c, bits, laps) {
   const sp = av < 10 ? av / 10 : 1;
   const rate = c.drift ? (c.drift * 1.0 + steer * 1.15) * sp : steer * 1.8 * sp * (1 - 0.3 * (av < V_BOOST ? av / V_BOOST : 1));
   c.h -= rate * DT;
+  // Easy tracks: a gentle auto-pilot keeps turning the kart towards the middle of the road a few metres ahead,
+  // so someone who cannot steer still gets round. The buttons always win; it only fills in when they are wrong or idle.
+  if (track.assist > 0 && active && c.sc < 0) {
+    const a = samples[(c.idx + track.assistLook) % N];
+    const ax = a.x - c.x, az = a.z - c.z, al = Math.sqrt(ax * ax + az * az);
+    if (al > 1) {
+      const f0x = dsin(c.h), f0z = dcos(c.h);
+      let turn = (ax * f0z - az * f0x) / al;                     // > 0: the road ahead is to the left
+      if (ax * f0x + az * f0z < 0) turn = turn >= 0 ? 1 : -1;      // pointing the wrong way: turn round
+      c.h += turn * track.assist * (target === 0 ? 1 : 0.75) * sp * DT;
+    }
+  }
   if (c.h > PI) c.h -= TAU; else if (c.h < -PI) c.h += TAU;
 
   // velocity in the new car frame: forward + lateral (lateral bleeds off = grip)
@@ -150,10 +162,10 @@ export function stepCar(track, pads, c, bits, laps) {
         c.x -= s.nx * over * sg; c.z -= s.nz * over * sg;
         const vn = (c.vx * s.nx + c.vz * s.nz) * sg;
         if (vn > 0) { c.vx -= s.nx * vn * sg * 1.2; c.vz -= s.nz * vn * sg * 1.2; if (vn > 6 && c.wall === 0) c.ev |= EV.WALL; }
-        c.vx *= 0.98167; c.vz *= 0.98167;
+        if (!track.assist) { c.vx *= 0.98167; c.vz *= 0.98167; }
         let turn = s.tx * fz - s.tz * fx;                      // sin(angle from car heading to road direction)
         if (s.tx * fx + s.tz * fz < 0) turn = turn >= 0 ? 1 : -1; // facing backwards: turn hard
-        if (target === 0 || turn * target < 0) c.h += turn * 2.4 * DT; // (turn > 0 means "steer left"; never push against the player's button)
+        if (target === 0 || turn * target < 0 || track.assist > 0) c.h += turn * 2.4 * DT; // (turn > 0 means "steer left"; never push against the player's button)
         c.wall = 0.3;
       }
     }
