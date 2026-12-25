@@ -9,7 +9,7 @@ const BASE = process.argv[2] || 'http://localhost:3000';
   for (const [w, h, tag] of [[667, 375, 'small-landscape'], [844, 390, 'landscape'], [390, 844, 'portrait']]) {
     const p = await b.newPage({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true });
     await p.addInitScript(() => { try { localStorage.clear(); } catch {} });
-    await p.goto(BASE + '/'); await p.waitForSelector('#sProfile:not(.hidden)', { timeout: 150000 });
+    await p.goto(BASE + '/'); await p.waitForSelector('#sRole:not(.hidden)', { timeout: 150000 });
     await p.evaluate(() => document.body.classList.add('allow-portrait'));
     const audit = async name => {
       await p.waitForTimeout(250);
@@ -37,7 +37,7 @@ const BASE = process.argv[2] || 'http://localhost:3000';
       await p.screenshot({ path: `shots/ui-${tag}-${name}.png` });
       if (r && r.length) { bad += r.length; console.log(`[${tag}] ${name}:\n   - ` + r.join('\n   - ')); } else console.log(`[${tag}] ${name}: OK`);
     };
-    await audit('profile');
+    await audit('role'); await p.tap('#btnRolePlay'); await audit('profile');
     await p.fill('#inName', 'Nguyen Thi Xuan'); await p.tap('#teamPick button:nth-child(2)'); await p.tap('#btnEnter'); await audit('home');
     await p.tap('#btnGarage'); await audit('garage'); await p.tap('#btnGarageDone');
     await p.tap('#btnBoard'); await p.waitForTimeout(500); await audit('leaderboard'); await p.tap('#btnBack');

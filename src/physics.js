@@ -100,16 +100,21 @@ export function stepCar(track, pads, c, bits, laps) {
   const sp = av < 10 ? av / 10 : 1;
   const rate = c.drift ? (c.drift * 1.0 + steer * 1.15) * sp : steer * 1.8 * sp * (1 - 0.3 * (av < V_BOOST ? av / V_BOOST : 1));
   c.h -= rate * DT;
-  // Easy tracks: a gentle auto-pilot keeps turning the kart towards the middle of the road a few metres ahead,
-  // so someone who cannot steer still gets round. The buttons always win; it only fills in when they are wrong or idle.
+  // Easy tracks: an edge guard, not an auto-pilot. Anywhere in the middle of the road the kart goes exactly where
+  // the player steers. Only when it drifts close to a yellow line while heading out of the road is it eased back
+  // parallel to the line, so people who cannot steer still get round without being pulled to the centre.
   if (track.assist > 0 && active && c.sc < 0) {
-    const a = samples[(c.idx + track.assistLook) % N];
-    const ax = a.x - c.x, az = a.z - c.z, al = Math.sqrt(ax * ax + az * az);
-    if (al > 1) {
+    const q = samples[c.idx];
+    const latNow = (c.x - q.x) * q.nx + (c.z - q.z) * q.nz, edge = track.half * 0.55;
+    if (latNow > edge || latNow < -edge) {
       const f0x = dsin(c.h), f0z = dcos(c.h);
-      let turn = (ax * f0z - az * f0x) / al;                     // > 0: the road ahead is to the left
-      if (ax * f0x + az * f0z < 0) turn = turn >= 0 ? 1 : -1;      // pointing the wrong way: turn round
-      c.h += turn * track.assist * (target === 0 ? 1 : 0.75) * sp * DT;
+      const out = (f0x * q.nx + f0z * q.nz) * (latNow > 0 ? 1 : -1); // > 0: pointing further out of the road
+      if (out > 0 || q.tx * f0x + q.tz * f0z < 0) {
+        let turn = q.tx * f0z - q.tz * f0x;                          // > 0: the road direction is to the left
+        if (q.tx * f0x + q.tz * f0z < 0) turn = turn >= 0 ? 1 : -1;   // facing backwards: turn round
+        const depth = ((latNow > 0 ? latNow : -latNow) - edge) / (track.half - edge);
+        c.h += turn * track.assist * (depth > 1 ? 1 : depth) * sp * DT;
+      }
     }
   }
   if (c.h > PI) c.h -= TAU; else if (c.h < -PI) c.h += TAU;
@@ -161,11 +166,21 @@ export function stepCar(track, pads, c, bits, laps) {
         const sg = lat > 0 ? 1 : -1, over = lat * sg - limit;
         c.x -= s.nx * over * sg; c.z -= s.nz * over * sg;
         const vn = (c.vx * s.nx + c.vz * s.nz) * sg;
-        if (vn > 0) { c.vx -= s.nx * vn * sg * 1.2; c.vz -= s.nz * vn * sg * 1.2; if (vn > 6 && c.wall === 0) c.ev |= EV.WALL; }
-        if (!track.assist) { c.vx *= 0.98167; c.vz *= 0.98167; }
+        if (track.assist > 0) {
+          // easy tracks: the yellow line is a rail. The kart slides along it and keeps nearly all of its speed.
+          if (vn > 0) {
+            const sp2 = Math.sqrt(c.vx * c.vx + c.vz * c.vz), along = c.vx * s.tx + c.vz * s.tz;
+            const dir = along >= 0 || sp2 < 6 ? 1 : -1, keep = sp2 - vn * 0.12; // a hard hit costs a little, riding the line costs nothing
+            c.vx = s.tx * dir * keep; c.vz = s.tz * dir * keep;
+            if (vn > 9 && c.wall === 0) c.ev |= EV.WALL;
+          }
+        } else {
+          if (vn > 0) { c.vx -= s.nx * vn * sg * 1.2; c.vz -= s.nz * vn * sg * 1.2; if (vn > 6 && c.wall === 0) c.ev |= EV.WALL; }
+          c.vx *= 0.98167; c.vz *= 0.98167;
+        }
         let turn = s.tx * fz - s.tz * fx;                      // sin(angle from car heading to road direction)
         if (s.tx * fx + s.tz * fz < 0) turn = turn >= 0 ? 1 : -1; // facing backwards: turn hard
-        if (target === 0 || turn * target < 0 || track.assist > 0) c.h += turn * 2.4 * DT; // (turn > 0 means "steer left"; never push against the player's button)
+        if (track.assist > 0) c.h += turn * 16 * DT; else if (target === 0 || turn * target < 0) c.h += turn * 2.4 * DT; // (turn > 0 means "steer left"; never push against the player's button)
         c.wall = 0.3;
       }
     }

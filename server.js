@@ -33,7 +33,7 @@ config.maps = config.maps.map(m => String(m).replace(/[^\w-]/g, '')).filter(Bool
 config.map = config.maps[0];
 const stages = {}; // map id -> { id, name, track, pads }   (filled at start-up)
 const teamIds = new Set(config.teams.map(t => t.id));
-const VERSION = 21; // shown on the home screen so everyone can tell which build they are playing
+const VERSION = 22; // shown on the home screen so everyone can tell which build they are playing
 let BUILD = 'v' + VERSION;
 const publicConfig = () => ({
   build: BUILD,
@@ -246,9 +246,9 @@ function roomInfo(room) {
   };
 }
 // Two levels: 'hard' is the full game; 'easy' maps are short, have a steering helper and fewer boxes.
-const mapTurn = { easy: 0, hard: 0 };
+const mapTurn = { easy: 0, medium: 0, hard: 0 };
 const mapsOf = level => { const l = config.maps.filter(id => stages[id].level === level); return l.length ? l : config.maps; };
-const levelOf = v => v === 'easy' || v === 'hard' ? v : stages[config.maps[0]].level;
+const levelOf = v => v === 'easy' || v === 'medium' || v === 'hard' ? v : stages[config.maps[0]].level;
 function newRoom(pub, level) {
   if (rooms.size >= 2000) return null;
   let code;
@@ -377,13 +377,13 @@ function touchItems(pl, room, car, track) {
     if (d < -2 || d > 2 || room.boxAt[i] > now) continue;
     if ((car.x - bx.x) * (car.x - bx.x) + (car.z - bx.z) * (car.z - bx.z) > 3.2 * 3.2) continue;
     room.boxAt[i] = now + (config.boxRespawnMs || 3000);
-    const easy = stages[room.map].level === 'easy'; // easy level: no bombs or magnets, mostly nitro
-    const r = easy ? 0.2 + Math.random() * 0.8 : Math.random();
+    const mid = stages[room.map].level !== 'hard'; // medium level: items to slow each other down, but no bombs
+    const r = mid ? 0.2 + Math.random() * 0.8 : Math.random();
     if (r < 0.2) { // unlucky: the box was a bomb
       pushEvent(pl, sim.FX.BOMB);
       broadcast(room, { t: 'box', i, ms: config.boxRespawnMs || 3000, by: pl.id, bomb: 1 });
     } else {
-      pl.item = easy ? (r < 0.5 ? { kind: 'banana', n: 1 } : { kind: 'nitro', n: 1 }) : r < 0.5 ? { kind: 'banana', n: 2 } : r < 0.75 ? { kind: 'magnet', n: 1 } : { kind: 'nitro', n: 1 };
+      pl.item = r < 0.5 ? { kind: 'banana', n: 2 } : r < 0.75 ? { kind: 'magnet', n: 1 } : { kind: 'nitro', n: 1 };
       sendItem(pl);
       broadcast(room, { t: 'box', i, ms: config.boxRespawnMs || 3000, by: pl.id });
     }
@@ -526,7 +526,12 @@ wss.on('connection', ws => {
       }
       case 'map': { // host of a private lobby cycles to the next map
         const r = pl.room;
-        if (r && !r.pub && r.host === pl && r.state === 'lobby') { r.map = config.maps[(config.maps.indexOf(r.map) + 1) % config.maps.length]; r.level = stages[r.map].level; broadcast(r, roomInfo(r)); }
+        if (r && !r.pub && r.host === pl && r.state === 'lobby') { const pool = mapsOf(r.level); r.map = pool[(pool.indexOf(r.map) + 1) % pool.length]; broadcast(r, roomInfo(r)); }
+        break;
+      }
+      case 'level': { // host of a private lobby picks easy / medium / hard
+        const r = pl.room, lv = levelOf(m.level);
+        if (r && !r.pub && r.host === pl && r.state === 'lobby' && r.level !== lv) { r.level = lv; r.map = mapsOf(lv)[0]; broadcast(r, roomInfo(r)); }
         break;
       }
       case 'go': if (pl.room && !pl.room.pub && pl.room.host === pl) startRace(pl.room); break;
@@ -591,7 +596,7 @@ let sim;
   for (const id of config.maps) {
     const map = JSON.parse(fs.readFileSync(path.join(PUB, 'maps', id + '.json'), 'utf8'));
     const track = buildTrack(map);
-    stages[id] = { id, name: map.name || id, track, pads: sim.padIndices(track, map), level: map.level === 'easy' ? 'easy' : 'hard', laps: Math.max(1, Math.min(5, Math.floor(map.laps) || config.laps)) };
+    stages[id] = { id, name: map.name || id, track, pads: sim.padIndices(track, map), level: map.level === 'easy' || map.level === 'medium' ? map.level : 'hard', laps: Math.max(1, Math.min(5, Math.floor(map.laps) || config.laps)) };
   }
   await require('./tools/build.js'); // browser bundle is always rebuilt from the same sources the server simulates with
   BUILD = 'v' + VERSION + '-' + require('crypto').createHash('sha1').update(fs.readFileSync(path.join(PUB, 'dist', 'game.js'))).digest('hex').slice(0, 6);

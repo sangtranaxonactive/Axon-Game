@@ -28,12 +28,12 @@ let map, track, pads, world, items, N;
 const mapNames = Object.fromEntries(cfg.maps.map(x => [x.id, x.name]));
 const mapInfo = Object.fromEntries(cfg.maps.map(x => [x.id, x]));
 // Level: EASY = short track with a steering helper, HARD = the full game. Rooms are matched per level.
-const levels = ['easy', 'hard'].filter(l => cfg.maps.some(x => x.level === l));
+const levels = ['easy', 'medium', 'hard'].filter(l => cfg.maps.some(x => x.level === l));
 let level = levels.includes(store.get('yep_level')) ? store.get('yep_level') : levels[0];
-const LEVEL_HINT = { easy: 'EASY · 1 lap · no items, just nitro · the kart helps you steer', hard: 'HARD · full tracks · slow strips, bombs and shortcuts' };
+const LEVEL_HINT = { easy: 'EASY · 1 lap · clean road, just nitro', medium: 'MEDIUM · 2 laps · item boxes: bananas, magnets, nitro', hard: 'HARD · long tracks · bombs, slow strips and shortcuts' };
 function renderLevel() {
   $('levelPick').classList.toggle('hidden', levels.length < 2);
-  for (const b of $('levelPick').querySelectorAll('button')) b.classList.toggle('on', b.dataset.l === level);
+  for (const b of $('levelPick').querySelectorAll('button')) { b.classList.toggle('on', b.dataset.l === level); b.classList.toggle('hidden', !levels.includes(b.dataset.l)); }
   $('levelHint').textContent = LEVEL_HINT[level] || '';
 }
 const teamColor = Object.fromEntries(cfg.teams.map(t => [t.id, t.color]));
@@ -92,7 +92,7 @@ if (!teamColor[me.team]) me.team = '';
 
 // ------------------------------------------------------------------ UI helpers
 let previewRef = null;
-const screens = ['sProfile', 'sHome', 'sLobby', 'sResult', 'sBoard', 'sGarage', 'sFull'];
+const screens = ['sRole', 'sProfile', 'sHome', 'sLobby', 'sResult', 'sBoard', 'sGarage', 'sFull'];
 let current = null, boardReturn = 'sHome';
 function show(id) {
   current = id;
@@ -106,7 +106,7 @@ function toast(msg, ms = 2600) {
   $('toast').textContent = msg; $('toast').classList.remove('hidden');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.add('hidden'), ms);
 }
-for (const id of ['evName', 'evName2']) $(id).textContent = cfg.eventName;
+for (const id of ['evName', 'evName2', 'evName3']) $(id).textContent = cfg.eventName;
 $('evSub').textContent = cfg.subtitle || '';
 $('evPrize').textContent = cfg.prize || '';
 $('hLaps').textContent = cfg.laps;
@@ -162,6 +162,7 @@ $('btnJoin').onclick = () => { audio.unlock(); const c = $('inCode').value.trim(
 $('btnLeave').onclick = () => { net.send({ t: 'leave' }); room = null; show('sHome'); };
 $('btnGo').onclick = () => net.send({ t: 'go' });
 $('btnMap').onclick = () => net.send({ t: 'map' });
+$('lbLevels').onclick = e => { const b = e.target.closest('button'); if (b) net.send({ t: 'level', level: b.dataset.l }); };
 $('btnHome').onclick = () => { net.send({ t: 'leave' }); room = null; endRaceView(); renderHome(); show('sHome'); };
 $('btnAgain').onclick = () => {
   endRaceView();
@@ -247,7 +248,11 @@ function renderLobby() {
   $('btnGo').classList.toggle('hidden', room.pub || room.host !== me.id);
   $('lbMap').textContent = mapNames[room.map] || room.map;
   { const mi = mapInfo[room.map]; $('lbLevel').textContent = mi ? `${mi.level.toUpperCase()} · ${mi.laps} LAP${mi.laps > 1 ? 'S' : ''}` : ''; $('lbLevel').className = 'lvl ' + (mi ? mi.level : ''); }
-  $('btnMap').classList.toggle('hidden', room.pub || room.host !== me.id || cfg.maps.length < 2);
+  { const mi = mapInfo[room.map], lv = mi ? mi.level : level, host = !room.pub && room.host === me.id;
+    $('btnMap').classList.toggle('hidden', !host || cfg.maps.filter(x => x.level === lv).length < 2);
+    $('lbLevels').classList.toggle('hidden', !host || levels.length < 2);
+    for (const b of $('lbLevels').querySelectorAll('button')) { b.classList.toggle('on', b.dataset.l === lv); b.classList.toggle('hidden', !levels.includes(b.dataset.l)); }
+    $('lbLevelHint').textContent = LEVEL_HINT[lv] || ''; }
   if (room.pub) {
     room.startAtLocal = performance.now() + (room.startsIn ?? 0);
     $('lbInfo').textContent = '';
@@ -644,7 +649,8 @@ function frame() {
 }
 
 net.connect();
-if (me.name && me.team) { renderHome(); show('sHome'); } else openProfile();
+$('btnRolePlay').onclick = () => openProfile();
+if (me.name && me.team) { renderHome(); show('sHome'); } else show('sRole');
 if (qs.get('room') && me.name && me.team) {
   const iv = setInterval(() => { if (net.ready && me.id) { clearInterval(iv); net.send({ t: 'join', code: qs.get('room') }); } }, 200);
 }

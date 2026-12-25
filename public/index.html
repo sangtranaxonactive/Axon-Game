@@ -79,6 +79,14 @@
 
 <!-- Screens -->
 <div id="ui">
+  <section id="sRole" class="panel hidden">
+    <div class="logo"><svg viewBox="0 0 96 96" aria-hidden="true"><use href="#i-mark"/></svg><h1 id="evName3">YEP RACING</h1></div>
+    <p class="sub">How are you joining?</p>
+    <div class="roles">
+      <button id="btnRolePlay" class="role play"><svg class="ic" viewBox="0 0 64 64"><use href="#i-helmet"/></svg><b>PLAYER</b><span>Pick a name and a team, then race</span></button>
+      <a id="btnRoleView" class="role view" href="/live"><svg class="ic" viewBox="0 0 64 64"><use href="#i-cup"/></svg><b>VIEWER · HOST</b><span>Watch races live with a free camera (host code needed)</span></a>
+    </div>
+  </section>
   <section id="sProfile" class="panel hidden">
     <div class="logo"><svg viewBox="0 0 96 96" aria-hidden="true"><use href="#i-mark"/></svg><h1 id="evName">YEP RACING</h1></div>
     <p class="sub" id="evSub"></p>
@@ -87,7 +95,6 @@
     <label>Pick your team</label>
     <div id="teamPick" class="teams"></div>
     <button id="btnEnter" class="btn primary">ENTER</button>
-    <a class="rolelink" href="/live">Commentator / organiser? Open the live view →</a>
   </section>
 
   <section id="sHome" class="panel hidden">
@@ -96,7 +103,7 @@
     <div class="me"><span id="meDot"></span><b id="meName"></b><a id="btnEdit" role="button">edit</a></div>
     <div class="mybest" id="meBest"></div>
     <button id="btnFullHome" class="btn full">⛶ FULL SCREEN</button>
-    <div class="levelbox"><div id="levelPick" class="tabs level"><button data-l="easy">EASY</button><button data-l="hard">HARD</button></div><p id="levelHint" class="lvhint"></p></div>
+    <div class="levelbox"><div id="levelPick" class="tabs level"><button data-l="easy">EASY</button><button data-l="medium">MEDIUM</button><button data-l="hard">HARD</button></div><p id="levelHint" class="lvhint"></p></div>
     <button id="btnQuick" class="btn primary big"><svg class="ic" viewBox="0 0 64 64"><use href="#i-flag"/></svg>RACE NOW</button>
     <div class="row">
       <button id="btnCreate" class="btn">CREATE ROOM</button>
@@ -111,6 +118,8 @@
     <h2 id="lbTitle">LOBBY</h2>
     <div class="code" id="lbCode"></div>
     <div class="maprow"><span>MAP</span><b id="lbMap"></b><i id="lbLevel" class="lvl"></i><button id="btnMap" class="btn hidden">CHANGE</button></div>
+    <div id="lbLevels" class="tabs level hidden"><button data-l="easy">EASY</button><button data-l="medium">MEDIUM</button><button data-l="hard">HARD</button></div>
+    <p id="lbLevelHint" class="lvhint"></p>
     <ul id="lbPlayers" class="plist"></ul>
     <p id="lbInfo" class="sub"></p>
     <div class="row acts"><button id="btnLeave" class="btn ghost">LEAVE</button><button id="btnGo" class="btn primary hidden">START RACE</button></div>

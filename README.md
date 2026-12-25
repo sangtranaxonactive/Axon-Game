@@ -123,11 +123,13 @@ Lưu ý: xe chỉ va chạm với rào hai bên đường, không va chạm vớ
 - Chưa kiểm thử trên iPhone/Safari thật (chỉ Chromium tự động). Nếu Safari tính lệch server, thời gian chính thức vẫn là của server; hãy thử 1 ván trên iPhone trước tiệc.
 
 
-## Cấp độ EASY / HARD (bản 19)
+## Ba cấp độ EASY / MEDIUM / HARD (bản 22)
 
-- Ở sảnh có công tắc **EASY | HARD**. Phòng "Race now" chỉ ghép người cùng cấp độ; phòng riêng thì chủ phòng bấm CHANGE để đổi map (kèm cấp độ).
-- **HARD** = game đầy đủ như bản 18 (3 map HQ, 2 vòng, vạch chậm, bom, nam châm, lối tắt). Bản sao lưu nguyên trạng: nhánh git `backup/hard-v18`.
-- **EASY** = map `easy-tour` (HQ Easy, 1 vòng × 1269 m, khoảng 35–48 giây): đường rộng 18 m, có trợ lái tự bám đường; không hộp may mắn, không vật phẩm, không vạch chậm, không lối tắt. Chỉ có nitro và ô tăng tốc.
-- Map là easy khi file map có `"level": "easy"`; `"laps"` và `"assist"` (độ mạnh trợ lái) cũng đặt trong file map.
-- Kiểm tra "người không biết lái vẫn về đích trong 1 phút": `node tools/slowdriver.mjs easy-tour` (mô phỏng người không bấm gì, phản xạ chậm, bấm loạn, giữ mãi một nút).
-- Chỉ chạy một cấp độ trong ngày tiệc: sửa `"maps"` trong `config.json`, ví dụ `["easy-tour"]` hoặc bỏ `"easy-tour"` ra.
+- Ở sảnh có công tắc **EASY | MEDIUM | HARD**. "Race now" chỉ ghép người cùng cấp độ. Trong phòng riêng, chủ phòng chọn cấp độ ngay trong phòng chờ; nút CHANGE đổi map trong cùng cấp độ.
+- **EASY** = map `easy-tour` (HQ Easy, 1 vòng × 1269 m): đường trơn, chỉ có nitro và ô tăng tốc. Không có lực kéo xe vào giữa đường; chỉ khi xe sát vạch vàng và đang hướng ra ngoài thì được nắn song song với vạch, và chạm vạch thì trượt dọc theo vạch gần như không mất tốc độ.
+- **MEDIUM** = map `medium-tour` (HQ Mixer, 2 vòng × 1269 m): không trợ lái, có hộp may mắn (vỏ chuối, nam châm, nitro), không bom, không vạch chậm, không lối tắt.
+- **HARD** = 3 map HQ cũ, 2 vòng, đủ bom, vạch chậm, lối tắt. Bản sao lưu nguyên trạng: nhánh git `backup/hard-v18`.
+- Cấp độ của map đặt bằng `"level"` trong file map (`easy`, `medium`, mặc định `hard`); `"laps"` và `"assist"` cũng ở đó.
+- Kiểm tra "người không biết lái vẫn về đích trong 1 phút": `node tools/slowdriver.mjs easy-tour`.
+- Màn hình đầu tiên hỏi **PLAYER** hay **VIEWER · HOST**. Viewer mở trang `/live` và vẫn cần mã host.
+- Chỉ chạy một số cấp độ trong ngày tiệc: sửa `"maps"` trong `config.json`.

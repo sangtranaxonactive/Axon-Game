@@ -52,6 +52,7 @@
   "boxRespawnMs": 3000,
   "maps": [
     "easy-tour",
+    "medium-tour",
     "company",
     "company2",
     "company3"
